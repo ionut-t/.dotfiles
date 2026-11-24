@@ -42,6 +42,7 @@ modules = [
   "yazi",
   "zsh",
   "bash",
+  "peek",
 ]
 
 [profiles.thegrind]
@@ -67,6 +68,7 @@ modules = [
   "vim",
   "yazi",
   "zsh",
+  "peek",
 ]
 
 [profiles.server]
@@ -87,6 +89,7 @@ modules = [
   "vim",
   "yazi",
   "zsh",
+  "peek",
 ]
 
 [modules.aerospace]
@@ -305,7 +308,6 @@ tracked = true
 [modules.ask.deps]
 go = ["github.com/ionut-t/ask@latest"]
 
-
 [modules.perp]
 
 [modules.perp.deps]
@@ -336,3 +338,8 @@ packages = ["fzf", "eza", "bat", "zoxide", "jq", "thefuck"]
 script = [
   { name = "fzf-git.sh", check = "test -d ~/fzf-git.sh", cmd = "git clone https://github.com/junegunn/fzf-git.sh.git ~/fzf-git.sh" },
 ]
+
+[modules.peek]
+
+[modules.peek.deps]
+go = ["github.com/ionut-t/peek@latest"]
