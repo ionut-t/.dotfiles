@@ -157,12 +157,6 @@ tracked = true
 
 [modules.helix.deps]
 packages = ["helix"]
-script = [
-  { name = "typescript-language-server", cmd = "npm i -g typescript typescript-language-server" },
-  { name = "ngserver", cmd = "npm i -g @angular/language-server" },
-  { name = "nxls", cmd = "npm i -g nxls" },
-  { name = "vscode-json-language-server", cmd = "npm i -g vscode-langservers-extracted" },
-]
 
 [modules.kitty]
 source = "kitty/.config/kitty"
@@ -186,12 +180,7 @@ target = "~/.config/nvim"
 tracked = true
 
 [modules.nvim.deps]
-packages = [
-  "neovim",
-  "ripgrep",
-  { brew = "fd", apt = "fd-find" },
-  { brew = "node", apt = "nodejs" },
-]
+packages = ["neovim", "ripgrep", { brew = "fd", apt = "fd-find" }]
 cargo = ["stylua"]
 go = ["github.com/jesseduffield/lazygit@latest"]
 
@@ -201,12 +190,7 @@ target = "~/.config/nvim"
 tracked = true
 
 [modules.nvim-server.deps]
-packages = [
-  "neovim",
-  "ripgrep",
-  { brew = "fd", apt = "fd-find" },
-  { brew = "node", apt = "nodejs" },
-]
+packages = ["neovim", "ripgrep", { brew = "fd", apt = "fd-find" }]
 cargo = ["stylua"]
 go = ["github.com/jesseduffield/lazygit@latest"]
 
@@ -283,11 +267,16 @@ packages = [
 script = [{ name = "yazi", cmd = "cargo install --locked yazi-fm yazi-cli" }]
 
 [modules.toolchains]
+source = "mise/.config/mise"
+target = "~/.config/mise"
+tracked = true
 
 [modules.toolchains.deps]
 packages = [{ brew = "go", apt = "golang-go" }]
 script = [
   { name = "cargo", cmd = "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y" },
+  { name = "mise", cmd = "curl https://mise.run | sh" },
+  { name = "mise-tools", check = "! $HOME/.local/bin/mise ls --current 2>/dev/null | grep -q missing", cmd = "$HOME/.local/bin/mise install" },
 ]
 
 [modules.bark]

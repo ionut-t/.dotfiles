@@ -12,11 +12,8 @@ $env.PATH = (
         "/Applications/Docker.app/Contents/Resources/bin"
         $"($env.HOME)/.antigravity/antigravity/bin"
         $"($env.HOME)/tools/bin"
-        $"($env.HOME)/.yarn/bin"
-        $"($env.HOME)/.config/yarn/global/node_modules/.bin"
     ]
     | append [
-        $"($env.HOME)/zig"
         "/usr/local/share/dotnet"
         $"($env.HOME)/tools/flutter/bin"
     ]
@@ -35,7 +32,6 @@ if (which go | is-not-empty) {
 $env.EDITOR = "nvim"
 $env.VISUAL = "nvim"
 $env.BAT_THEME = "catppuccin_mocha"
-$env.NVM_DIR = $"($env.HOME)/.nvm"
 
 # FZF
 $env.FZF_DEFAULT_COMMAND = "fd --hidden --strip-cwd-prefix --exclude .git"
@@ -65,4 +61,16 @@ zoxide init nushell | save -f ~/.zoxide.nu
 # ============================================================================
 if (which atuin | is-not-empty) {
     atuin init nu | save -f $"($env.HOME)/.local/share/atuin/init.nu"
+}
+
+# ============================================================================
+# MISE INIT
+# ============================================================================
+# Written outside the (symlinked) config dir so it never lands in the repo.
+# An empty module is written when mise is missing so `use` in config.nu works.
+mkdir ~/.cache/mise
+if (which mise | is-not-empty) {
+    ^mise activate nu | save -f ~/.cache/mise/init.nu
+} else {
+    "" | save -f ~/.cache/mise/init.nu
 }

@@ -1,0 +1,18 @@
+# Global mise config: language runtimes + editor tooling that should not
+# depend on whichever Node happens to be active.
+# Project-level versions go in a project's mise.toml (or .nvmrc, see below).
+
+[tools]
+node = "lts"
+yarn = "1"   # global default (classic); projects pin via package.json
+zig = "latest"
+"npm:typescript" = "latest"
+"npm:typescript-language-server" = "latest"
+"npm:@angular/language-server" = "latest"
+"npm:nxls" = "latest"
+"npm:vscode-langservers-extracted" = "latest"
+
+[settings]
+# Honor project version files: .nvmrc / .node-version, the packageManager
+# field in package.json (yarn/pnpm), and .zig-version
+idiomatic_version_file_enable_tools = ["node", "yarn", "pnpm", "zig"]

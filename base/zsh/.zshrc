@@ -118,12 +118,10 @@ export PATH="${HOME}/.local/bin:$PATH"
 export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
 export PATH="$HOME/.antigravity/antigravity/bin:$PATH"
 export PATH="$PATH:$(go env GOPATH)/bin"                                       # Go
-export PATH="$PATH:$HOME/zig"                                                  # Zig
 export PATH="$PATH:/usr/local/share/dotnet"                                    # .NET
 export PATH="/usr/local/opt/postgresql@17/bin:$PATH"                           # PostgreSQL
 export PATH="$PATH:$HOME/tools/flutter/bin"                                    # Flutter
 export PATH="$HOME/tools/bin:$PATH"                                            # Custom tools
-export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"  # Yarn
 export PATH="$HOME/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
@@ -131,26 +129,10 @@ export PATH="$HOME/.antigravity-ide/antigravity-ide/bin:$PATH"
 # ============================================================================
 # LANGUAGE & FRAMEWORK SETUP
 # ============================================================================
-# NVM
-export NVM_DIR="$HOME/.nvm"
-nvm() {
-  unset -f nvm node npm
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" --no-use
-  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-  command nvm "$@"
-}
-node() {
-  unset -f nvm node npm
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" --no-use
-  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-  command node "$@"
-}
-npm() {
-  unset -f nvm node npm
-  [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" --no-use
-  [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-  command npm "$@"
-}
+# mise (node + other runtimes; config in ~/.config/mise/config.toml)
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
+fi
 
 # Conda
 conda() {
