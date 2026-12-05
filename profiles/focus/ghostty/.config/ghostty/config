@@ -1,0 +1,40 @@
+# ghostty +show-config --default --docs
+# ghostty +list-themes
+
+# Enable left Option key as Alt for key bindings
+# Right Option key remains for special characters (é, ñ, etc.)
+macos-option-as-alt = left
+
+# font-family = FiraCode Nerd Font Mono
+# font-family = Courier New Italic
+font-family = JetBrains Mono
+font-thicken = true
+
+# font-family = MesloLGSDZ Nerd Font Mono Italic
+
+font-size = 18
+# window-inherit-font-size = true
+
+# Look and Feel
+adjust-cursor-thickness = 3
+adjust-underline-position = 3
+# bold-is-bright = true
+link-url = true
+mouse-hide-while-typing = true
+# theme = Catppuccin Mocha
+theme = Tomorrow Night Bright 
+
+# FOCUS PROFILE: solid background, nothing moving behind the text
+background-opacity = 1.0
+background-blur = false
+
+# A steady cursor: blinking is motion your eyes keep tracking
+cursor-style-blink = false
+
+background-opacity-cells = false
+
+keybind = shift+enter=text:\x1b\r
+
+macos-titlebar-style = hidden
+
+keybind = global:cmd+backquote=toggle_quick_terminal

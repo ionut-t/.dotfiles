@@ -3,6 +3,8 @@
 # Global Settings
 palette = "catppuccin_mocha"
 add_newline = true
+# The focus timer goes first; $all renders every other module in its usual place.
+format = "${custom.focus}$all"
 
 # =========================
 # Custom Prompt Modules
@@ -39,6 +41,14 @@ conflicted = "󱡽 "
 min_time = 2_000
 style = "yellow"
 format = "[󱦟 $duration]($style) "
+
+# Time left in the current `focus` session, shown only while one is running.
+[custom.focus]
+command = "focus status --short"
+when = "test -f ${XDG_STATE_HOME:-$HOME/.local/state}/focus/session"
+shell = ["sh"]
+style = "bold yellow"
+format = "[$output]($style) "
 
 # =========================
 # Languages & Tools

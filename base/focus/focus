@@ -1,0 +1,186 @@
+#!/usr/bin/env bash
+# focus: a tiny deep-work timer that the shell prompt, tmux and macOS all know about.
+#
+#   focus [start] [minutes] [intent...]   start a session (default 50m)
+#   focus stop                            end the current session early
+#   focus status [--short|--tmux]         time left (prints nothing when idle)
+#   focus log [days]                      sessions and totals for the last N days (default 7)
+#
+# State lives in ~/.local/state/focus. If a macOS Shortcut named "Focus On" /
+# "Focus Off" exists, it is run on start/end, so a Do Not Disturb toggle can be
+# wired in from the Shortcuts app without this script needing any permissions.
+
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/focus"
+SESSION="$STATE_DIR/session" # end_epoch<TAB>start_epoch<TAB>minutes<TAB>intent
+TIMER_PID="$STATE_DIR/timer.pid"
+LOG="$STATE_DIR/log.tsv"     # start_epoch<TAB>planned_min<TAB>actual_min<TAB>completed<TAB>intent
+DEFAULT_MINUTES="${FOCUS_MINUTES:-50}"
+
+mkdir -p "$STATE_DIR"
+
+now() { date +%s; }
+
+# Format an epoch: BSD/macOS date takes -r <epoch>, GNU/Linux date takes -d @<epoch>.
+if date -d @0 +%s >/dev/null 2>&1; then
+  fmt_time() { date -d "@$1" "+$2"; }
+  DATE_EPOCH_FLAG="-d @"
+else
+  fmt_time() { date -r "$1" "+$2"; }
+  DATE_EPOCH_FLAG="-r "
+fi
+
+notify() {
+  command -v osascript >/dev/null || return 0
+  osascript -e "display notification \"$2\" with title \"$1\" sound name \"Glass\"" >/dev/null 2>&1 || true
+}
+
+shortcut() {
+  command -v shortcuts >/dev/null || return 0
+  shortcuts list 2>/dev/null | grep -qx "$1" && shortcuts run "$1" >/dev/null 2>&1 &
+  return 0
+}
+
+# tmux reads @focus_active to decide what the status bar shows. Only touch it
+# when it is out of date, then redraw every client.
+tmux_flag() {
+  command -v tmux >/dev/null || return 0
+  local current
+  current=$(tmux show -gqv @focus_active 2>/dev/null) || return 0
+  if [ "$1" = 1 ]; then
+    [ "$current" = 1 ] && return 0
+    tmux set -g @focus_active 1
+  else
+    [ -z "$current" ] && return 0
+    tmux set -gu @focus_active
+  fi
+  tmux list-clients -F '#{client_name}' 2>/dev/null | while read -r c; do
+    tmux refresh-client -S -t "$c" 2>/dev/null || true
+  done
+}
+
+read_session() {
+  [ -f "$SESSION" ] || return 1
+  IFS=$'\t' read -r END START MINUTES INTENT <"$SESSION"
+}
+
+kill_timer() {
+  if [ -f "$TIMER_PID" ]; then
+    kill "$(cat "$TIMER_PID")" 2>/dev/null || true
+    rm -f "$TIMER_PID"
+  fi
+}
+
+# Close the current session and append it to the log. $1 = 1 if it ran to the end.
+# The session file is claimed with an atomic mv, so the background timer and a
+# lazy status check can never both log the same session.
+finish() {
+  local claimed="$SESSION.closing.$$"
+  mv "$SESSION" "$claimed" 2>/dev/null || return 1
+  IFS=$'\t' read -r END START MINUTES INTENT <"$claimed"
+  rm -f "$claimed"
+  local completed="$1" elapsed
+  elapsed=$((($(now) - START) / 60))
+  ((completed)) && elapsed=$MINUTES
+  printf '%s\t%s\t%s\t%s\t%s\n' "$START" "$MINUTES" "$elapsed" "$completed" "$INTENT" >>"$LOG"
+  shortcut "Focus Off"
+  tmux_flag 0
+}
+
+cmd_start() {
+  local minutes="$DEFAULT_MINUTES"
+  if [[ "${1:-}" =~ ^[0-9]+$ ]]; then minutes="$1"; shift; fi
+  local intent="${*:-deep work}"
+
+  if read_session && ((END <= $(now))); then cmd_complete; fi
+  if read_session; then
+    echo "already focusing on \"$INTENT\" — run 'focus stop' first" >&2
+    exit 1
+  fi
+
+  local start end
+  start=$(now)
+  end=$((start + minutes * 60))
+  printf '%s\t%s\t%s\t%s\n' "$end" "$start" "$minutes" "$intent" >"$SESSION"
+
+  # Background timer: fires the end-of-session notification even if no prompt redraws.
+  (
+    sleep $((minutes * 60))
+    "$0" __complete
+  ) >/dev/null 2>&1 &
+  echo $! >"$TIMER_PID"
+  disown 2>/dev/null || true
+
+  shortcut "Focus On"
+  tmux_flag 1
+  printf '◉ %sm on "%s" — ends at %s\n' "$minutes" "$intent" "$(fmt_time "$end" %H:%M)"
+}
+
+cmd_stop() {
+  if ! read_session; then echo "not focusing" >&2; exit 1; fi
+  kill_timer
+  local intent="$INTENT"
+  finish 0 || true
+  echo "○ stopped \"$intent\""
+}
+
+cmd_complete() {
+  read_session || return 0
+  local intent="$INTENT" minutes="$MINUTES"
+  finish 1 || return 0
+  rm -f "$TIMER_PID"
+  notify "Focus complete" "${minutes}m on ${intent}. Stand up, look away from the screen."
+}
+
+cmd_status() {
+  # tmux polls --tmux every status-interval, which also repairs @focus_active
+  # after a tmux restart or a session that ended while tmux was not running.
+  if ! read_session; then
+    [ "${1:-}" = --tmux ] && tmux_flag 0
+    exit 0
+  fi
+  local left=$((END - $(now)))
+  if ((left <= 0)); then
+    # Timer died (sleep/reboot): close the session lazily.
+    cmd_complete
+    exit 0
+  fi
+  local mins=$(((left + 59) / 60))
+  case "${1:-}" in
+    --short) printf '◉ %sm\n' "$mins" ;;
+    --tmux)
+      tmux_flag 1
+      printf '#[fg=#f9e2af,bold]◉ %sm #[fg=#6c7086,nobold]%s ' "$mins" "$INTENT" ;;
+    *) printf '◉ %sm left on "%s" (ends %s)\n' "$mins" "$INTENT" "$(fmt_time "$END" %H:%M)" ;;
+  esac
+}
+
+cmd_log() {
+  local days="${1:-7}"
+  [ -s "$LOG" ] || { echo "no sessions yet — try: focus 25 write tests"; exit 0; }
+  local since=$(($(now) - days * 86400))
+  awk -F'\t' -v since="$since" -v days="$days" -v dflag="$DATE_EPOCH_FLAG" '
+    $1 >= since {
+      cmd = "date " dflag $1 " +\"%a %d %b  %H:%M\""; cmd | getline when; close(cmd)
+      day = substr(when, 1, 10)
+      mark = $4 == 1 ? "●" : "○"
+      printf "%s  %s %3sm  %s\n", when, mark, $3, $5
+      total += $3; per[day] += $3; n++
+      if ($4 == 1) done++
+    }
+    END {
+      if (!n) { print "nothing in the last " days " days"; exit }
+      printf "\n%d sessions, %d completed, %dh%02dm focused in %d days\n", n, done, total / 60, total % 60, days
+    }' "$LOG"
+}
+
+case "${1:-}" in
+  "" | start) shift || true; cmd_start "$@" ;;
+  stop) cmd_stop ;;
+  status) shift; cmd_status "$@" ;;
+  log) shift; cmd_log "$@" ;;
+  __complete) cmd_complete ;;
+  -h | --help | help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//' ;;
+  *) [[ "$1" =~ ^[0-9]+$ ]] && cmd_start "$@" || { echo "unknown command: $1 (try focus --help)" >&2; exit 1; } ;;
+esac

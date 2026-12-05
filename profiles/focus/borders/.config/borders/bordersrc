@@ -1,0 +1,13 @@
+#!/bin/bash
+
+options=(
+  style=round
+  width=4.0
+  hidpi=on
+  # FOCUS PROFILE: a calm amber edge on the window you are in,
+  # every other window fades into the desktop
+  active_color=0xfff9e2af
+  inactive_color=0x00000000
+)
+
+borders "${options[@]}"

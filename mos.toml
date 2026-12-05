@@ -24,6 +24,7 @@ modules = [
   "atuin",
   "bark",
   "borders",
+  "focus",
   "ghostty",
   "git",
   "helix",
@@ -69,6 +70,32 @@ modules = [
   "yazi",
   "zsh",
   "peek",
+  "focus",
+]
+
+[profiles.focus]
+description = "Deep work: fewer tools, quieter screen, a timer everything can see"
+tracked = true
+modules = [
+  "toolchains",
+  "aerospace",
+  "ask",
+  "atuin",
+  "bark",
+  "borders",
+  "focus",
+  "ghostty",
+  "git",
+  "karabiner",
+  "nvim",
+  "search",
+  "starship",
+  "tmux",
+  "vex",
+  "vim",
+  "yazi",
+  "zsh",
+  "peek",
 ]
 
 [profiles.server]
@@ -90,6 +117,7 @@ modules = [
   "yazi",
   "zsh",
   "peek",
+  "focus",
 ]
 
 [modules.aerospace]
@@ -327,6 +355,11 @@ packages = ["fzf", "eza", "bat", "zoxide", "jq", "thefuck"]
 script = [
   { name = "fzf-git.sh", check = "test -d ~/fzf-git.sh", cmd = "git clone https://github.com/junegunn/fzf-git.sh.git ~/fzf-git.sh" },
 ]
+
+[modules.focus]
+source = "focus/focus"
+target = "~/.local/bin/focus"
+tracked = true
 
 [modules.peek]
 
