@@ -7,7 +7,7 @@ def "?" [...question: string] {
         return
     }
     let context = (open ($ASK_DIR | path expand | path join "general.md"))
-    $"($context)\n\nQuestion: ($question | str join ' ')" | ^ask -m "gemini-2.5-flash" | ^glow
+    $"($context)\n\nQuestion: ($question | str join ' ')" | ^ask -m $env.ASK_MODEL | ^glow
 }
 
 # Ask a question about your dotfiles configs
@@ -53,7 +53,7 @@ def "??" [...args: string] {
         } | str join
     }
 
-    $"($base)($context)\nQuestion: ($query)" | ^ask -m "gemini-2.5-flash-lite" | ^glow
+    $"($base)($context)\nQuestion: ($query)" | ^ask -m $env.ASK_MODEL | ^glow
 }
 
 # Ask a Tailwind CSS question
@@ -63,17 +63,17 @@ def "?tw" [...question: string] {
         return
     }
     let context = (open ($ASK_DIR | path expand | path join "tailwind.md"))
-    $"($context)\n\nQuestion: ($question | str join ' ')" | ^ask -m "gemini-2.5-flash" | ^glow
+    $"($context)\n\nQuestion: ($question | str join ' ')" | ^ask -m $env.ASK_MODEL | ^glow
 }
 
 # Command of the day
 def cotd [] {
-    open ($ASK_DIR | path expand | path join "cotd.md") | ^ask -m "gemini-2.5-flash-lite" | ^glow
+    open ($ASK_DIR | path expand | path join "cotd.md") | ^ask -m $env.ASK_MODEL | ^glow
 }
 
 # Neovim command of the day
 def ncotd [] {
-    open ($ASK_DIR | path expand | path join "nvim-cotd.md") | ^ask -m "gemini-2.5-flash-lite" | ^glow
+    open ($ASK_DIR | path expand | path join "nvim-cotd.md") | ^ask -m $env.ASK_MODEL | ^glow
 }
 
 # Internal: build context string for a given tool

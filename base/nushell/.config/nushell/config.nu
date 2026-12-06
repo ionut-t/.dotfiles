@@ -154,6 +154,7 @@ def gll [] {
 # ============================================================================
 # EXTERNAL SOURCES
 # ============================================================================
+$env.ASK_MODEL = "gemini-3.5-flash-lite"
 source ~/ask/ask.nu
 let envs_file = $"($env.HOME)/.envs/.env"
 if ($envs_file | path exists) {

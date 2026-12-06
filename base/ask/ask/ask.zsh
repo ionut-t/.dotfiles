@@ -8,7 +8,7 @@ function _ask() {
     return 1
   fi
 
-  printf '%s\nQuestion: %s\n' "$context" "$@" | ask -m "gemini-2.5-flash" | glow
+  printf '%s\nQuestion: %s\n' "$context" "$@" | ask -m "$ASK_MODEL" | glow
 }
 
 alias '?'='_ask'
@@ -88,7 +88,7 @@ function dothelp() {
     _dothelp_add_nvim "$dotfiles"
   fi
 
-  printf '%s\nQuestion: %s\n' "$context" "$query" | ask -m "gemini-2.5-flash-lite" | glow
+  printf '%s\nQuestion: %s\n' "$context" "$query" | ask -m "$ASK_MODEL" | glow
 }
 
 alias '??'='dothelp'
@@ -101,21 +101,21 @@ function _tailwind() {
     return 1
   fi
 
-  printf '%s\nQuestion: %s\n' "$context" "$@" | ask -m "gemini-2.5-flash" | glow
+  printf '%s\nQuestion: %s\n' "$context" "$@" | ask -m "$ASK_MODEL" | glow
 }
 
 alias '?tw'='_tailwind'
 
 function _cotd() {
   local context="$(cat "$ASK_DIR/cotd.md")"
-  printf '%s\n' "$context" | ask -m "gemini-2.5-flash-lite" | glow
+  printf '%s\n' "$context" | ask -m "$ASK_MODEL" | glow
 }
 
 alias cotd='_cotd'
 
 function _nvim_cotd() {
   local context="$(cat "$ASK_DIR/nvim-cotd.md")"
-  printf '%s\n' "$context" | ask -m "gemini-2.5-flash-lite" | glow
+  printf '%s\n' "$context" | ask -m "$ASK_MODEL" | glow
 }
 
 alias ncotd='_nvim_cotd'

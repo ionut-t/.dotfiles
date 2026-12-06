@@ -387,6 +387,7 @@ function gpub() {
 # EXTERNAL SOURCES
 # ============================================================================
 [ -f ~/.envs/.env ] && source ~/.envs/.env
+export ASK_MODEL="gemini-3.5-flash-lite"
 source ~/ask/ask.zsh
 
 function vex() {
