@@ -262,6 +262,7 @@ tracked = true
 packages = ["tmux"]
 script = [
   { name = "tsm", cmd = "cargo install --git https://github.com/ionut-t/tsm" },
+  { name = "meet", cmd = "cargo install --git https://github.com/ionut-t/meet" },
   { name = "tpm", check = "test -d ~/.tmux/plugins/tpm", cmd = "git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm" },
   { name = "catppuccin-tmux", check = "test -d ~/.config/tmux/plugins/catppuccin/tmux", cmd = "git clone https://github.com/catppuccin/tmux.git ~/.config/tmux/plugins/catppuccin/tmux" },
 ]
